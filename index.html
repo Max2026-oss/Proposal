@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>IT-Geeks × Shokuya — Proposal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --red:#b83228;
+    --page:#181816;
+    --page-alt:#141412;
+    --border:rgba(255,255,255,0.08);
+    --text:rgba(255,255,255,0.82);
+    --text-mid:rgba(255,255,255,0.52);
+    --text-dim:rgba(255,255,255,0.28);
+  }
+
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',sans-serif;background:var(--page);color:var(--text);font-size:14px;line-height:1.75;overflow:hidden}
+
+  /* ── SCROLL CONTAINER ── */
+  #scroll-wrap{
+    height:100vh;overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+    scroll-behavior:smooth;
+  }
+  #scroll-wrap::-webkit-scrollbar{display:none}
+  #scroll-wrap{-ms-overflow-style:none;scrollbar-width:none}
+
+  /* ── PAGES ── */
+  .page{
+    height:100vh;
+    scroll-snap-align:start;
+    scroll-snap-stop:always;
+    overflow:hidden;
+    position:relative;
+    display:flex;flex-direction:column;
+  }
+  .page-inner{
+    flex:1;overflow-y:auto;
+    padding:64px 84px;
+  }
+  .page-inner::-webkit-scrollbar{width:3px}
+  .page-inner::-webkit-scrollbar-track{background:transparent}
+  .page-inner::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px}
+
+  /* ── NAV DOTS ── */
+  #nav-dots{
+    position:fixed;right:24px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:10px;z-index:100;
+  }
+  .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:rgba(255,255,255,0.2);
+    cursor:pointer;transition:all 0.3s ease;
+    border:none;padding:0;
+  }
+  .dot.active{background:var(--red);transform:scale(1.4)}
+  .dot:hover{background:rgba(255,255,255,0.5)}
+
+  /* ── PAGE INDICATOR ── */
+  #pg-indicator{
+    position:fixed;left:84px;bottom:28px;
+    font-family:'DM Mono',monospace;font-size:10px;
+    letter-spacing:0.14em;color:var(--text-dim);
+    z-index:100;display:flex;align-items:center;gap:10px;
+    transition:opacity 0.3s;
+  }
+  #pg-indicator span{color:rgba(255,255,255,0.45)}
+
+  /* ── PAGE TRANSITIONS ── */
+  .page{opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease}
+  .page.visible{opacity:1;transform:translateY(0)}
+
+  /* ── COVER ── */
+  #p0{background:#0f0f0d;justify-content:space-between;padding:52px 64px}
+  .cover-glow{position:absolute;top:-200px;right:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(184,50,40,0.12),transparent 65%);pointer-events:none}
+  .cover-glow2{position:absolute;bottom:-150px;left:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,0.07),transparent 65%);pointer-events:none}
+  .cover-nav{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;flex-shrink:0}
+  .cover-wordmark{font-size:13px;font-weight:500;letter-spacing:0.08em;color:rgba(255,255,255,0.45)}
+  .cover-wordmark b{color:rgba(255,255,255,0.8);font-weight:500}
+  .cover-pill{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,0.14);color:rgba(255,255,255,0.35);padding:5px 14px;border-radius:20px}
+  .cover-body{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;justify-content:center}
+  .cover-kicker{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--red);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+  .cover-kicker::before,.cover-kicker::after{content:'';display:block;width:32px;height:1px;background:var(--red);opacity:0.5}
+  .cover-h1{font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:300;line-height:1.0;color:rgba(255,255,255,0.95);letter-spacing:-0.01em;margin-bottom:10px}
+  .cover-h1 em{font-style:italic;color:var(--red)}
+  .cover-h1 span{font-weight:600}
+  .cover-rule{width:48px;height:1px;background:rgba(255,255,255,0.2);margin:28px auto}
+  .cover-sub{font-size:15px;color:rgba(255,255,255,0.5);font-weight:300;max-width:500px;line-height:1.85}
+  .cover-footer{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(255,255,255,0.08);padding-top:24px;flex-shrink:0}
+  .cover-meta-item:nth-child(2){text-align:center}
+  .cover-meta-item:nth-child(3){text-align:right}
+  .cover-meta-label{font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:5px;font-family:'DM Mono',monospace}
+  .cover-meta-val{font-size:13px;color:rgba(255,255,255,0.7);font-weight:400}
+
+  /* ── SCROLL HINT ── */
+  .scroll-hint{
+    position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    opacity:0;animation:fadeHint 1s ease 1.5s forwards;
+    z-index:10;
+  }
+  @keyframes fadeHint{to{opacity:1}}
+  .scroll-hint span{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.25)}
+  .scroll-arrow{width:1px;height:28px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.25));animation:scrollPulse 2s ease infinite}
+  @keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(0.8) translateY(-4px)}50%{opacity:1;transform:scaleY(1) translateY(0)}}
+
+  /* ── SECTION SHARED ── */
+  .sec-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:var(--red);margin-bottom:20px;display:flex;align-items:center;gap:12px}
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
+  .sec-h2{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:300;line-height:1.1;color:rgba(255,255,255,0.92);margin-bottom:12px;letter-spacing:-0.01em}
+  .sec-intro{font-size:14px;color:var(--text-mid);max-width:580px;margin-bottom:40px;font-weight:300;line-height:1.8}
+
+  /* ── EXEC SUMMARY ── */
+  .pullquote{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300;font-style:italic;line-height:1.65;color:rgba(255,255,255,0.65);border-left:2px solid var(--red);padding:4px 0 4px 28px;margin-bottom:36px;max-width:680px}
+  .score-row{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:36px}
+  .sc{padding:22px 14px 18px;text-align:center;border-right:1px solid var(--border)}
+  .sc:last-child{border-right:none}
+  .sc-n{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;line-height:1;color:rgba(255,255,255,0.88);margin-bottom:6px}
+  .sc-l{font-size:11px;color:var(--text-dim);line-height:1.5}
+  .sc-bar{height:2px;background:rgba(255,255,255,0.06);margin-top:12px;border-radius:1px}
+  .sc-fill{height:100%;border-radius:1px;background:rgba(255,255,255,0.22)}
+  .findings{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .finding{background:var(--page);padding:24px 28px}
+  .finding-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px}
+  .finding h4{font-size:14px;font-weight:500;color:rgba(255,255,255,0.88);margin-bottom:6px}
+  .finding p{font-size:12.5px;color:var(--text-mid);line-height:1.7;font-weight:300}
+
+  /* ── DELIVERABLES ── */
+  .phase-wrap{margin-bottom:40px}
+  .phase-head{display:flex;align-items:baseline;gap:18px;margin-bottom:14px}
+  .phase-index{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;line-height:1;color:rgba(255,255,255,0.22);min-width:50px}
+  .phase-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;color:rgba(255,255,255,0.88);margin-bottom:3px}
+  .phase-sub{font-size:12px;color:var(--text-dim);font-weight:300}
+  .phase-rule{height:1px;background:var(--border);margin-bottom:0}
+  .dl-table{width:100%;border-collapse:collapse}
+  .dl-table tr{border-bottom:1px solid var(--border)}
+  .dl-table tr:last-child{border-bottom:none}
+  .dl-table td{padding:18px 0;vertical-align:top}
+  .dl-num{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,0.45);padding-right:24px;padding-top:2px;white-space:nowrap;width:36px}
+  .dl-name{font-size:13.5px;font-weight:500;color:rgba(255,255,255,0.88);margin-bottom:5px}
+  .dl-desc{font-size:12.5px;color:var(--text-mid);font-weight:300;line-height:1.7}
+  .dl-tags{margin-top:8px;display:flex;gap:16px}
+  .tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.04em;color:var(--text-dim);font-weight:400}
+  .tag::before{content:'— ';opacity:0.5}
+
+  /* ── PRICING ── */
+  .pricing-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px}
+  .pc{background:#f5f3ef;padding:32px 28px;position:relative;border-radius:8px;text-align:center}
+  .pc.featured{background:#ffffff;box-shadow:0 2px 24px rgba(0,0,0,0.18);text-align:center}
+  .pc-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#888;margin-bottom:18px}
+  .pc-badge{position:absolute;top:16px;right:16px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;background:var(--red);color:#fff;padding:3px 9px;border-radius:2px}
+  .pc-price{font-family:'Cormorant Garamond',serif;font-size:54px;font-weight:300;line-height:1;color:#111;margin-bottom:4px}
+  .pc-price sup{font-size:20px;vertical-align:super;margin-right:2px}
+  .pc-billing{font-size:12px;color:#888;margin-bottom:4px;font-weight:300}
+  .pc-was{font-size:11px;color:#aaa;text-decoration:line-through;margin-bottom:6px}
+  .pc-save{display:inline-block;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#555;border:1px solid #ccc;padding:2px 9px;border-radius:2px;margin-bottom:22px;font-family:'DM Mono',monospace}
+  .pc-rule{height:1px;background:#e0ddd8;margin-bottom:18px}
+  .pc-list{list-style:none}
+  .pc-list li{font-size:13px;color:#444;padding:7px 0;border-bottom:1px solid #e8e5e0;display:flex;gap:10px;font-weight:300;justify-content:center;text-align:left}
+  .pc-list li:last-child{border-bottom:none}
+  .pc-list li::before{content:'→';color:#aaa;flex-shrink:0;font-size:11px;margin-top:2px}
+  .rec-box{border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:22px 26px;margin-bottom:16px}
+  .rec-box p{font-size:13px;color:rgba(255,255,255,0.6);font-weight:300;line-height:1.8}
+  .rec-box strong{color:rgba(255,255,255,0.82);font-weight:500}
+  .incl-box{display:grid;grid-template-columns:1fr 1fr;gap:24px;border:1px solid var(--border);border-radius:6px;padding:22px 26px}
+  .incl-head{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px}
+  .incl-box p{font-size:12.5px;color:var(--text-mid);font-weight:300;line-height:1.7}
+
+  /* ── PROTECTIONS ── */
+  .prot-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .prot{background:var(--page);padding:30px 28px}
+  .prot-num{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.12em;color:rgba(255,255,255,0.45);margin-bottom:12px}
+  .prot h4{font-size:14px;font-weight:500;color:rgba(255,255,255,0.88);margin-bottom:8px}
+  .prot p{font-size:12.5px;color:var(--text-mid);line-height:1.7;font-weight:300}
+
+  /* ── NEXT STEPS ── */
+  .step-row{display:flex;gap:24px;align-items:flex-start;padding:22px 0;border-bottom:1px solid var(--border)}
+  .step-row:last-child{border-bottom:none}
+  .step-n{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:rgba(255,255,255,0.18);line-height:1;min-width:36px}
+  .step-body h4{font-size:14px;font-weight:500;color:rgba(255,255,255,0.85);margin-bottom:4px}
+  .step-body p{font-size:12.5px;color:var(--text-mid);font-weight:300;line-height:1.7}
+
+  /* ── FOOTER PAGE ── */
+  #p6{background:#0f0f0d;justify-content:center;align-items:center;text-align:center}
+  .foot-inner{position:relative;z-index:2}
+  .foot-mark{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:rgba(255,255,255,0.5);letter-spacing:0.04em;margin-bottom:20px}
+  .foot-mark b{color:var(--red);font-weight:300}
+  .foot-rule{width:48px;height:1px;background:rgba(255,255,255,0.1);margin:0 auto 20px}
+  .foot-text{font-size:12px;color:var(--text-dim);line-height:1.8;font-family:'DM Mono',monospace;letter-spacing:0.03em}
+
+  /* ── ALT BG ── */
+  #p2,#p4{background:var(--page-alt)}
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<div id="nav-dots">
+  <button class="dot active" onclick="goTo(0)" title="Cover"></button>
+  <button class="dot" onclick="goTo(1)" title="Executive Summary"></button>
+  <button class="dot" onclick="goTo(2)" title="Deliverables — Phase 1"></button>
+  <button class="dot" onclick="goTo(3)" title="Deliverables — Phase 2 & 3"></button>
+  <button class="dot" onclick="goTo(4)" title="Pricing"></button>
+  <button class="dot" onclick="goTo(5)" title="Protections & Next Steps"></button>
+  <button class="dot" onclick="goTo(6)" title="End"></button>
+</div>
+
+<!-- PAGE INDICATOR -->
+<div id="pg-indicator">
+  <span id="pg-cur">01</span> / <span>07</span>
+</div>
+
+<!-- SCROLL WRAP -->
+<div id="scroll-wrap">
+
+  <!-- ══ PAGE 0 — COVER ══ -->
+  <div class="page" id="p0">
+    <div class="cover-glow"></div>
+    <div class="cover-glow2"></div>
+    <div class="cover-nav">
+      <div class="cover-wordmark"><b>IT-Geeks</b> × Shokuya</div>
+      <div class="cover-pill">Confidential</div>
+    </div>
+    <div class="cover-body">
+      <div class="cover-kicker">Digital Growth Proposal</div>
+      <div class="cover-h1">Growing <em>Shokuya</em><br><span>the Right Way.</span></div>
+      <div class="cover-rule"></div>
+      <div class="cover-sub">A phased, incremental engagement to build organic visibility, improve conversion infrastructure, and unlock sustainable D2C growth — without burning cash before the foundation is solid.</div>
+    </div>
+    <div class="cover-footer">
+      <div class="cover-meta-item"><div class="cover-meta-label">Prepared by</div><div class="cover-meta-val">IT-Geeks</div></div>
+      <div class="cover-meta-item"><div class="cover-meta-label">Prepared for</div><div class="cover-meta-val">Henry Sidel, Founder — Shokuya</div></div>
+      <div class="cover-meta-item"><div class="cover-meta-label">Date</div><div class="cover-meta-val">March 24, 2026</div></div>
+    </div>
+    <div class="scroll-hint"><span>Scroll</span><div class="scroll-arrow"></div></div>
+  </div>
+
+  <!-- ══ PAGE 1 — EXEC SUMMARY ══ -->
+  <div class="page" id="p1">
+    <div class="page-inner">
+      <div class="sec-label">01 — Executive Summary</div>
+      <div class="sec-h2">Where Shokuya stands,<br>and where we take it.</div>
+      <div class="sec-intro">Based on our full store audit and discovery call, here is an honest assessment of the brand today — and the path forward.</div>
+      <div class="pullquote">"Shokuya has done something genuinely rare: built a brand with authentic soul, extraordinary photography, and deep sourcing expertise. The most important things are already in place. The next 90 days represent a real window to match the quality of this brand with the mechanics that will let more people discover it, trust it, and return to it."</div>
+      <div class="score-row">
+        <div class="sc"><div class="sc-n">7.5</div><div class="sc-l">UX &amp;<br>Design</div><div class="sc-bar"><div class="sc-fill" style="width:75%"></div></div></div>
+        <div class="sc"><div class="sc-n">5.5</div><div class="sc-l">Search<br>Engine Opt.</div><div class="sc-bar"><div class="sc-fill" style="width:55%"></div></div></div>
+        <div class="sc"><div class="sc-n">5.0</div><div class="sc-l">Conversion<br>Rate Opt.</div><div class="sc-bar"><div class="sc-fill" style="width:50%"></div></div></div>
+        <div class="sc"><div class="sc-n">7.0</div><div class="sc-l">Site<br>Performance</div><div class="sc-bar"><div class="sc-fill" style="width:70%"></div></div></div>
+        <div class="sc"><div class="sc-n">7.0</div><div class="sc-l">Trust &amp;<br>Brand</div><div class="sc-bar"><div class="sc-fill" style="width:70%"></div></div></div>
+        <div class="sc"><div class="sc-n">4.0</div><div class="sc-l">Analytics &amp;<br>Tracking</div><div class="sc-bar"><div class="sc-fill" style="width:40%"></div></div></div>
+      </div>
+      <div class="findings">
+        <div class="finding"><div class="finding-label">Strengths</div><h4>An exceptional brand foundation</h4><p>World-class photography, benefits-led product copy, seamless navigation, and an authentic founding story. Most importers spend years trying to build what Shokuya launched with.</p></div>
+        <div class="finding"><div class="finding-label">Primary Gap</div><h4>Operating without visibility data</h4><p>Zero analytics, no reviews, missing SEO fundamentals, no LLM schema, and no conversion infrastructure. The brand is live but the growth mechanics are not yet assembled.</p></div>
+        <div class="finding"><div class="finding-label">Our Recommendation</div><h4>Fix the foundation before spending on ads</h4><p>Start month-to-month. Resolve analytics, SEO, and CRO quick wins first. Build structural visibility before investing in paid campaigns.</p></div>
+        <div class="finding"><div class="finding-label">Expected Outcome</div><h4>Measurable results within 60 days</h4><p>Organic visibility improving within 60 days. Conversion infrastructure in place by Month 2. Site ready for paid campaigns by Month 3.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 2 — DELIVERABLES PHASE 1 ══ -->
+  <div class="page" id="p2">
+    <div class="page-inner">
+      <div class="sec-label">02 — Scope of Work &amp; Deliverables</div>
+      <div class="sec-h2">A phased plan built around<br>where Shokuya is today.</div>
+      <div class="phase-wrap">
+        <div class="phase-head"><div class="phase-index">01</div><div><div class="phase-title">Foundation &amp; Quick Wins</div><div class="phase-sub">Month 1 · Weeks 1–3 · High impact, low effort</div></div></div>
+        <div class="phase-rule"></div>
+        <table class="dl-table">
+          <tr><td class="dl-num">1.1</td><td><div class="dl-name">Full Technical &amp; App Audit</div><div class="dl-desc">Review of all installed apps — Wholesale Gorilla, MyWorks, and others. Identify redundant spend, confirm QuickBooks native Shopify integration to eliminate middleware, and recommend a leaner tech stack.</div><div class="dl-tags"><span class="tag">Priority</span><span class="tag">Cost Saving</span></div></td></tr>
+          <tr><td class="dl-num">1.2</td><td><div class="dl-name">Analytics &amp; Pixel Installation</div><div class="dl-desc">GA4 via Google's native Shopify integration. Meta Pixel with verified purchase and add-to-cart event tracking. GDPR/CCPA cookie consent banner for legal compliance from day one.</div><div class="dl-tags"><span class="tag">Priority</span><span class="tag">Legal Compliance</span></div></td></tr>
+          <tr><td class="dl-num">1.3</td><td><div class="dl-name">On-Page SEO — Homepage &amp; Collections</div><div class="dl-desc">Rewrite title tags and meta descriptions for the homepage, all collection pages, and key product pages. Optimize H1 structure, internal linking, and URL slugs across the store.</div><div class="dl-tags"><span class="tag">SEO</span></div></td></tr>
+          <tr><td class="dl-num">1.4</td><td><div class="dl-name">Trust Badges &amp; CRO Quick Wins</div><div class="dl-desc">Trust badge row (SSL, payment icons, shipping info) below Add-to-Cart on all product pages. Populate the empty Related Products section with complementary pairings.</div><div class="dl-tags"><span class="tag">CRO</span></div></td></tr>
+          <tr><td class="dl-num">1.5</td><td><div class="dl-name">Reviews App Installation</div><div class="dl-desc">Install Judge.me (free tier). Automated post-purchase review request emails. Outreach to first customers. Target: 5+ reviews per product within 30 days.</div><div class="dl-tags"><span class="tag">CRO</span></div></td></tr>
+          <tr><td class="dl-num">1.6</td><td><div class="dl-name">Shopify Code &amp; Performance Optimisation</div><div class="dl-desc">Audit and optimize Shopify Liquid, JSON, and JavaScript. Compress images over 300KB. Improve PageSpeed scores for mobile and desktop.</div><div class="dl-tags"><span class="tag">Performance</span></div></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3 — DELIVERABLES PHASE 2 & 3 ══ -->
+  <div class="page" id="p3">
+    <div class="page-inner">
+      <div class="phase-wrap">
+        <div class="phase-head"><div class="phase-index">02</div><div><div class="phase-title">SEO, LLM Visibility &amp; Conversion Infrastructure</div><div class="phase-sub">Month 2 · Weeks 4–8 · Compounding value</div></div></div>
+        <div class="phase-rule"></div>
+        <table class="dl-table">
+          <tr><td class="dl-num">2.1</td><td><div class="dl-name">Schema Markup — SEO &amp; AEO / LLM Optimisation</div><div class="dl-desc">Product schema on all product pages. Organization and BreadcrumbList schema sitewide. Structured data so AI engines like ChatGPT and Perplexity surface and recommend Shokuya.</div><div class="dl-tags"><span class="tag">SEO</span><span class="tag">AEO / LLM</span></div></td></tr>
+          <tr><td class="dl-num">2.2</td><td><div class="dl-name">Email Marketing — Klaviyo Migration &amp; Flows</div><div class="dl-desc">Full migration from Mailchimp to Klaviyo. Three foundational automated flows: Welcome Series (3 emails), Abandoned Cart (2 emails), Post-Purchase Education (2 emails).</div><div class="dl-tags"><span class="tag">Priority</span><span class="tag">Highest ROI Channel</span></div></td></tr>
+          <tr><td class="dl-num">2.3</td><td><div class="dl-name">Mega Menu with Image Hover</div><div class="dl-desc">Custom-coded mega menu showing product category images on hover. Built directly into the theme — no app dependency.</div><div class="dl-tags"><span class="tag">UX / CRO</span></div></td></tr>
+          <tr><td class="dl-num">2.4</td><td><div class="dl-name">Gift Bundles &amp; Cross-Sell Implementation</div><div class="dl-desc">2–3 curated gift bundles as Shopify products. Frequently-bought-together and cross-sell recommendations across product pages, custom-built where possible.</div><div class="dl-tags"><span class="tag">AOV Driver</span></div></td></tr>
+          <tr><td class="dl-num">2.5</td><td><div class="dl-name">Off-Page SEO &amp; Wholesale / B2B Review</div><div class="dl-desc">Backlink outreach to food blogs and culinary media. Full technical SEO crawl. Evaluate Wholesale Gorilla vs. Method CRM migration with a concrete B2B path recommendation.</div><div class="dl-tags"><span class="tag">SEO</span><span class="tag">B2B</span></div></td></tr>
+        </table>
+      </div>
+      <div class="phase-wrap" style="margin-bottom:0">
+        <div class="phase-head"><div class="phase-index">03</div><div><div class="phase-title">Content, Growth &amp; Campaign Readiness</div><div class="phase-sub">Month 3 · Weeks 9–12 · Long-term compounding</div></div></div>
+        <div class="phase-rule"></div>
+        <table class="dl-table">
+          <tr><td class="dl-num">3.1</td><td><div class="dl-name">Shokuya Journal — Blog Launch</div><div class="dl-desc">3 inaugural posts: supplier profile, ingredient deep-dive, and recipe piece. Designed to capture organic discovery traffic and establish topical authority.</div><div class="dl-tags"><span class="tag">SEO</span><span class="tag">Organic Discovery</span></div></td></tr>
+          <tr><td class="dl-num">3.2</td><td><div class="dl-name">Heatmap, Session Recording &amp; Chef Outreach</div><div class="dl-desc">Install Microsoft Clarity. Review session recordings after 30 days. Identify 5–10 NYC chefs and food writers for a curated gifting and endorsement programme.</div><div class="dl-tags"><span class="tag">CRO</span><span class="tag">Organic Discovery</span></div></td></tr>
+          <tr><td class="dl-num">3.3</td><td><div class="dl-name">Paid Campaign Readiness Assessment</div><div class="dl-desc">Evaluate readiness for Google or Meta campaigns. Phased recommendation with realistic budget expectations and measurable KPIs.</div><div class="dl-tags"><span class="tag">Growth</span></div></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 4 — PRICING ══ -->
+  <div class="page" id="p4">
+    <div class="page-inner">
+      <div class="sec-label">03 — Investment &amp; Pricing</div>
+      <div class="sec-h2">Grow with us.<br>Commit when you're ready.</div>
+      <div class="sec-intro">Start month-to-month, commit as you see results, save as the engagement deepens.</div>
+      <div class="pricing-grid">
+        <div class="pc">
+          <div class="pc-tag">Monthly</div>
+          <div class="pc-price"><sup>$</sup>1,500</div>
+          <div class="pc-billing">per month · cancel anytime</div>
+          <div class="pc-rule"></div>
+          <ul class="pc-list">
+            <li>Full scope of work — Phases 1–3</li>
+            <li>Dedicated project manager</li>
+            <li>Weekly progress updates</li>
+            <li>Shopify code optimisation</li>
+            <li>SEO + AEO / LLM optimization</li>
+            <li>Maximum flexibility</li>
+          </ul>
+        </div>
+        <div class="pc featured">
+          <div class="pc-badge">Most Popular</div>
+          <div class="pc-tag">Quarterly</div>
+          <div class="pc-price"><sup>$</sup>1,350</div>
+          <div class="pc-billing">per month · billed $4,050 / quarter</div>
+          <div class="pc-was">$4,500 / quarter</div>
+          <div class="pc-save">Save 10% — $450 off</div>
+          <div class="pc-rule"></div>
+          <ul class="pc-list">
+            <li>Everything in Monthly</li>
+            <li>Priority task turnaround</li>
+            <li>Quarterly strategy review</li>
+            <li>Klaviyo email flows included</li>
+            <li>Campaign readiness report</li>
+          </ul>
+        </div>
+        <div class="pc">
+          <div class="pc-tag">Semi-Annual</div>
+          <div class="pc-price"><sup>$</sup>1,200</div>
+          <div class="pc-billing">per month · billed $7,200 / 6 months</div>
+          <div class="pc-was">$9,000 / 6 months</div>
+          <div class="pc-save">Save 20% — $1,800 off</div>
+          <div class="pc-rule"></div>
+          <ul class="pc-list">
+            <li>Everything in Quarterly</li>
+            <li>Bi-monthly strategy calls</li>
+            <li>Extended content roadmap</li>
+            <li>Chef / press outreach programme</li>
+            <li>Paid campaign launch support</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rec-box">
+        <p><strong>Recommendation for Shokuya —</strong> Begin on the <strong>Monthly plan</strong> at $1,500/month. This keeps commitment low while the brand is in its early sales stage. As organic traffic grows and conversion rates improve, we can revisit the Quarterly plan for better long-term value. Everything in this proposal is the scope — no surprises.</p>
+      </div>
+      <div class="incl-box">
+        <div><div class="incl-head">Included in all plans</div><p>Shopify code development, UI/UX design changes, SEO (on-page, off-page, technical), AEO/LLM schema optimization, CRO implementation, analytics & pixel setup, email marketing flows, app audit & rationalization, dedicated project manager, weekly reporting.</p></div>
+        <div><div class="incl-head">Not included</div><p>Third-party app subscription costs (e.g., Klaviyo, Judge.me), paid advertising spend budgets, or third-party content creation such as photography and videography.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 5 — PROTECTIONS + NEXT STEPS ══ -->
+  <div class="page" id="p5">
+    <div class="page-inner">
+      <div class="sec-label">04 — How We Work &amp; Your Protections</div>
+      <div class="sec-h2">Your business, your store.<br>Always.</div>
+      <div class="prot-grid" style="margin-bottom:48px">
+        <div class="prot"><div class="prot-num">01</div><h4>Collaborator Access Only</h4><p>We request collaborator access — not owner-level credentials. You remain the sole owner at all times. Access can be revoked instantly at your discretion.</p></div>
+        <div class="prot"><div class="prot-num">02</div><h4>Backup Before Every Change</h4><p>A full backup is taken before any code change. We never work directly on the live site — all changes are tested in a staging environment before deployment.</p></div>
+        <div class="prot"><div class="prot-num">03</div><h4>NDA &amp; Contract</h4><p>Happy to sign an NDA or contract of your choosing. All work product belongs to Shokuya — nothing is owned by IT-Geeks.</p></div>
+        <div class="prot"><div class="prot-num">04</div><h4>Full Transparency &amp; Reporting</h4><p>Weekly progress reports, a shared project tracker, and direct access to your point of contact. You always know exactly what has been done and what is next.</p></div>
+      </div>
+      <div class="sec-label">05 — Next Steps</div>
+      <div class="sec-h2" style="font-size:36px;margin-bottom:24px">A clear path to getting started.</div>
+      <div>
+        <div class="step-row"><div class="step-n">1</div><div class="step-body"><h4>Review this Proposal</h4><p>Read through at your own pace. Note any questions before moving forward.</p></div></div>
+        <div class="step-row"><div class="step-n">2</div><div class="step-body"><h4>Follow-up Call (Optional)</h4><p>Happy to walk through the plan line by line and discuss any scope adjustments before signing.</p></div></div>
+        <div class="step-row"><div class="step-n">3</div><div class="step-body"><h4>Sign &amp; NDA</h4><p>Sign our standard terms or send us yours. We review and countersign within 24 hours.</p></div></div>
+        <div class="step-row"><div class="step-n">4</div><div class="step-body"><h4>Onboarding</h4><p>Collaborator access requested, store backed up, Week 1 audit begins within 48 hours.</p></div></div>
+        <div class="step-row"><div class="step-n">5</div><div class="step-body"><h4>First Results</h4><p>Quick wins deployed in Weeks 1–2. First full progress report by end of Week 3.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 6 — END ══ -->
+  <div class="page" id="p6">
+    <div class="cover-glow"></div>
+    <div class="cover-glow2"></div>
+    <div class="foot-inner">
+      <div class="foot-mark">IT<b> — </b>Geeks</div>
+      <div class="foot-rule"></div>
+      <div class="foot-text">
+        IT-Geeks × Shokuya · Digital Growth Proposal · March 2026<br>
+        Confidential — Prepared for Henry Sidel, Founder
+      </div>
+    </div>
+  </div>
+
+</div><!-- /scroll-wrap -->
+
+<script>
+  const wrap = document.getElementById('scroll-wrap');
+  const pages = document.querySelectorAll('.page');
+  const dots = document.querySelectorAll('.dot');
+  const pgCur = document.getElementById('pg-cur');
+  let current = 0;
+
+  function goTo(i){
+    pages[i].scrollIntoView({behavior:'smooth'});
+  }
+
+  function pad(n){return String(n+1).padStart(2,'0')}
+
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && e.intersectionRatio >= 0.5){
+        const i = Array.from(pages).indexOf(e.target);
+        current = i;
+        dots.forEach((d,idx)=>d.classList.toggle('active',idx===i));
+        pgCur.textContent = pad(i);
+        e.target.classList.add('visible');
+      }
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+      }
+    });
+  },{threshold:[0.5]});
+
+  pages.forEach(p=>observer.observe(p));
+
+  /* Initial visibility */
+  pages[0].classList.add('visible');
+
+  /* Keyboard navigation */
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'||e.key==='PageDown'){e.preventDefault();goTo(Math.min(current+1,pages.length-1))}
+    if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();goTo(Math.max(current-1,0))}
+  });
+</script>
+</body>
+</html>
